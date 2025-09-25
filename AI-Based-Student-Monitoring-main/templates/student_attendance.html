@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Subject Attendance</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #eaeef3;
+      color: #2c3e50;
+    }
+
+    .container { display: flex; }
+
+    /* Sidebar */
+    .sidebar {
+      height: 100vh;
+      width: 350px;
+      background-color: #0d1b2a;
+      color: #fff;
+      padding: 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar h2 {
+      margin: 0;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 22px;
+      text-align: center;
+    }
+
+    .sidebar a {
+      display: block;
+      color: #fff;
+      padding: 12px;
+      margin: 8px 0;
+      text-decoration: none;
+      font-size: 16px;
+      border-radius: 5px;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar a:hover {
+      background-color: #1b263b;
+    }
+
+    .sidebar form {
+      margin-top: 20px;
+    }
+
+    .sidebar .button {
+      background-color: #e63946;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 5px;
+      width: 100%;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar .button:hover {
+      background-color: #d62839;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      margin-left: 370px;
+      padding: 30px;
+    }
+
+    .main h1 {
+      font-size: 28px;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+      font-size: 20px;
+      margin-bottom: 15px;
+      color: #0d1b2a;
+    }
+
+    form {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    form label {
+      font-weight: 600;
+      min-width: 120px;
+    }
+
+    form input[type="number"] {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 150px;
+      font-size: 15px;
+    }
+
+    form button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      background-color: #3f51b5;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    form button:hover { background-color: #2c3e90; }
+
+    @media (max-width: 768px) {
+      .main { margin-left: 0; padding: 15px; }
+      form { flex-direction: column; align-items: flex-start; }
+      form input[type="number"], form button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h2>Admin Dashboard</h2>
+      <a href="{{ url_for('studentform') }}">➕ Add Student</a>
+      <a href="{{ url_for('admin_dashboard') }}">📑 Student Info</a>
+      <a href="{{ url_for('main_py_interface') }}">🎯 Main Interface</a>
+      <a href="{{ url_for('manual_attendance') }}">📝 Manual Attendance</a>
+      <a href="{{ url_for('studentattendance') }}">📝 Attendance of Student</a>
+      <a href="{{ url_for('overall_attendance') }}">📊 Overall Attendance</a>
+      <a href="{{ url_for('visualize') }}">📈 Visualize Attendance</a>
+      <a href="{{ url_for('send_mail') }}">✉️ Send Mail</a>
+      <form method="post" action="/logout">
+        <input class="button" type="submit" value="Logout">
+      </form>
+    </div>
+
+    <!-- Main content -->
+    <div class="main">
+      <h1>Subject-Wise Attendance</h1>
+
+      <!-- NOSQL -->
+      <div class="card">
+        <h2>NOSQL</h2>
+        <form method="POST" action="{{ url_for('nosql') }}">
+          <label for="total_classes_nosql">Total Classes:</label>
+          <input type="number" id="total_classes_nosql" name="total_classes" min="1" max="100" required>
+          <button type="submit">Analyze Attendance</button>
+        </form>
+      </div>
+
+      <!-- DATA SCIENCE -->
+      <div class="card">
+        <h2>DATA SCIENCE</h2>
+        <form method="POST" action="{{ url_for('data_science') }}">
+          <label for="total_classes_data_science">Total Classes:</label>
+          <input type="number" id="total_classes_data_science" name="total_classes" min="1" max="100" required>
+          <button type="submit">Analyze Attendance</button>
+        </form>
+      </div>
+
+      <!-- ARTIFICIAL INTELLIGENCE -->
+      <div class="card">
+        <h2>ARTIFICIAL INTELLIGENCE</h2>
+        <form method="POST" action="{{ url_for('artificial_intelligence') }}">
+          <label for="total_classes_artificial_intelligence">Total Classes:</label>
+          <input type="number" id="total_classes_artificial_intelligence" name="total_classes" min="1" max="100" required>
+          <button type="submit">Analyze Attendance</button>
+        </form>
+      </div>
+
+      <!-- MACHINE LEARNING -->
+      <div class="card">
+        <h2>MACHINE LEARNING</h2>
+        <form method="POST" action="{{ url_for('machine_learning') }}">
+          <label for="total_classes_machine_learning">Total Classes:</label>
+          <input type="number" id="total_classes_machine_learning" name="total_classes" min="1" max="100" required>
+          <button type="submit">Analyze Attendance</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

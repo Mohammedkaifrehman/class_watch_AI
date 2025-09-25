@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Main.py Interface</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #eaeef3;
+      color: #333;
+    }
+
+    .container {
+      display: flex;
+    }
+
+    /* Sidebar styling */
+    .sidebar {
+      height: 100vh;
+      width: 350px;
+      background-color: #0d1b2a; /* Classic dark blue */
+      color: #fff;
+      padding: 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar h2 {
+      margin: 0;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 22px;
+      text-align: center;
+    }
+
+    .sidebar a {
+      display: block;
+      color: #fff;
+      padding: 12px;
+      margin: 8px 0;
+      text-decoration: none;
+      font-size: 16px;
+      border-radius: 5px;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar a:hover {
+      background-color: #1b263b;
+    }
+
+    .sidebar form {
+      margin-top: 20px;
+    }
+
+    .sidebar .button {
+      background-color: #e63946;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 5px;
+      width: 100%;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar .button:hover {
+      background-color: #d62839;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      margin-left: 370px;
+      margin-top: 20px;
+      padding: 30px;
+      background-color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .main h1 {
+      margin-top: 0;
+      font-size: 24px;
+      color: #0d1b2a;
+      text-align: center;
+    }
+
+    .success-message {
+      color: #27ae60;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .error-message {
+      color: #e63946;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    /* Form styling */
+    .form-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 30px;
+      background-color: #f8f9fa;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #0d1b2a;
+    }
+
+    .form-group select, .form-group input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+      transition: border-color 0.3s ease;
+      box-sizing: border-box;
+    }
+
+    .form-group select:focus, .form-group input:focus {
+      border-color: #0d1b2a;
+      outline: none;
+    }
+
+    .form-group select {
+      background-color: #fff;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      background-color: #0d1b2a;
+      color: #fff;
+      border: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.3s ease;
+      margin-top: 10px;
+    }
+
+    .submit-btn:hover {
+      background-color: #1b263b;
+    }
+
+    .submit-btn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* Info box */
+    .info-box {
+      background-color: #e3f2fd;
+      border: 1px solid #2196f3;
+      border-radius: 6px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .info-box h3 {
+      margin-top: 0;
+      color: #0d47a1;
+    }
+
+    .info-box ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .info-box li {
+      margin-bottom: 5px;
+    }
+
+    /* Features list */
+    .features-list {
+      background-color: #f0f8ff;
+      border: 1px solid #4fc3f7;
+      border-radius: 6px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .features-list h3 {
+      margin-top: 0;
+      color: #01579b;
+    }
+
+    .features-list ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .features-list li {
+      margin-bottom: 8px;
+      color: #0277bd;
+    }
+
+    /* Back button */
+    .back-btn {
+      background-color: #666;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      margin-bottom: 20px;
+      transition: background 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background-color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h2>Admin Dashboard</h2>
+      <a href="{{ url_for('studentform') }}">➕ Add Student</a>
+      <a href="{{ url_for('admin_dashboard') }}">📑 Student Info</a>
+      <a href="{{ url_for('main_py_interface') }}">🎯 Main.py Interface</a>
+      <a href="{{ url_for('manual_attendance') }}">📝 Manual Attendance</a>
+      <a href="{{ url_for('overall_attendance') }}">📝 Attendance of Student</a>
+      <a href="{{ url_for('overall_attendance') }}">📊 Overall Attendance</a>
+      <a href="{{ url_for('visualize') }}">📈 Visualize Attendance</a>
+      <a href="{{ url_for('send_mail') }}">✉️ Send Mail</a>
+      <form method="post" action="/logout">
+        <input class="button" type="submit" value="Logout">
+      </form>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+      <a href="{{ url_for('admin_dashboard') }}" class="back-btn">← Back to Dashboard</a>
+
+      <h1>🎯 Main.py Interface</h1>
+      <p style="text-align: center; color: #666; margin-bottom: 30px;">
+        Launch the Enhanced Face Attendance System with Advanced Features
+      </p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <p class="{% if category == 'error' %}error-message{% else %}success-message{% endif %}">{{ message }}</p>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Info Box -->
+      <div class="info-box">
+        <h3>ℹ️ About Main.py Interface</h3>
+        <p>This interface launches the enhanced face attendance system with advanced features:</p>
+        <ul>
+          <li><strong>Multi-frame Analysis:</strong> Confirms recognition over multiple frames</li>
+          <li><strong>Anti-spoofing Protection:</strong> Prevents fake face detection</li>
+          <li><strong>Real-time Confidence Tracking:</strong> Shows recognition confidence levels</li>
+          <li><strong>Enhanced Visual Feedback:</strong> Color-coded recognition status</li>
+          <li><strong>Performance Optimization:</strong> Optimized for smooth operation</li>
+        </ul>
+      </div>
+
+      <!-- Features List -->
+      <div class="features-list">
+        <h3>🚀 Advanced Features</h3>
+        <ul>
+          <li><strong>Multi-frame Confirmation:</strong> Requires 3+ frames for attendance marking</li>
+          <li><strong>Confidence History:</strong> Tracks confidence over 10 frames</li>
+          <li><strong>Anti-spoofing:</strong> Detects and prevents photo-based attacks</li>
+          <li><strong>Real-time Status:</strong> Live system statistics and progress</li>
+          <li><strong>Interactive Controls:</strong> 'Q' to quit, 'S' for status</li>
+          <li><strong>Visual Progress Bars:</strong> Shows confirmation progress</li>
+          <li><strong>Color-coded Feedback:</strong> Green (confirmed), Yellow (processing), Red (error)</li>
+          <li><strong>Performance Monitoring:</strong> Runtime and recognition statistics</li>
+        </ul>
+      </div>
+
+      <!-- Form -->
+      <div class="form-container">
+        <form method="POST" action="{{ url_for('main_py_interface') }}">
+          <!-- Subject and duration fields removed as requested -->
+
+          <button type="submit" class="submit-btn">
+            🚀 Launch Main.py Interface
+          </button>
+        </form>
+      </div>
+
+      <!-- Instructions -->
+      <div style="background-color: #fff3cd; border: 1px solid #ffeaa7; border-radius: 6px; padding: 15px; margin-top: 20px;">
+        <h3 style="margin-top: 0; color: #856404;">📋 How to Use:</h3>
+        <ol style="margin: 0; padding-left: 20px;">
+          <li><strong>Select Subject:</strong> Choose the subject for attendance marking</li>
+          <li><strong>Set Duration:</strong> Enter how long to run the attendance session</li>
+          <li><strong>Click Launch:</strong> The Main.py GUI will open in a new window</li>
+          <li><strong>Use the GUI:</strong> Position faces in front of camera for recognition</li>
+          <li><strong>Monitor Progress:</strong> Watch real-time recognition and confidence levels</li>
+          <li><strong>Close When Done:</strong> Close the GUI window when attendance is complete</li>
+        </ol>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

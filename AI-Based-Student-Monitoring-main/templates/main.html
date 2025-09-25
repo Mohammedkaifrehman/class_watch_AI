@@ -1,0 +1,174 @@
+import React, { useState, useEffect } from 'react'
+
+// Frontend for the face-attendance script
+// - TailwindCSS classes are used (no import required in this file)
+// - Expectations (Flask backend endpoints):
+//    POST /api/take_img          -> { enrollment, name } returns { ok, message }
+//    POST /api/train             -> {} returns { ok, message }
+//    POST /api/automatic_att     -> { subject, duration } returns { ok, message }
+//    POST /api/fill_manually     -> {} returns { ok, message }
+//    GET  /api/status            -> { logs: [...], running: bool }  (optional)
+// The backend should run these actions and return a short JSON response.
+
+export default function FaceAttendanceFrontend() {
+  const [enrollment, setEnrollment] = useState('')
+  const [name, setName] = useState('')
+  const [subject, setSubject] = useState('spcc')
+  const [duration, setDuration] = useState(30)
+  const [logs, setLogs] = useState([])
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState(null)
+
+  // optional poller to fetch status/logs if backend provides /api/status
+  useEffect(() => {
+    let mounted = true
+    const poll = async () => {
+      try {
+        const res = await fetch('/api/status')
+        if (!res.ok) return
+        const data = await res.json()
+        if (!mounted) return
+        if (Array.isArray(data.logs)) setLogs(data.logs.slice(-200))
+      } catch (e) {
+        // ignore
+      }
+    }
+    const id = setInterval(poll, 3000)
+    poll()
+    return () => {
+      mounted = false
+      clearInterval(id)
+    }
+  }, [])
+
+  const pushLog = (text) => {
+    setLogs((l) => [...l.slice(-200), `${new Date().toLocaleTimeString()}: ${text}`])
+  }
+
+  const callApi = async (path, body) => {
+    setBusy(true)
+    setMessage(null)
+    try {
+      const res = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : null,
+      })
+      const data = await res.json().catch(() => ({ ok: res.ok, message: 'No JSON returned' }))
+      pushLog(`${path} -> ${data.message || JSON.stringify(data)}`)
+      setMessage(data.message || JSON.stringify(data))
+      return data
+    } catch (e) {
+      pushLog(`${path} -> Error: ${e.message}`)
+      setMessage(`Error: ${e.message}`)
+      return { ok: false, message: e.message }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleTakeImg = async (e) => {
+    e.preventDefault()
+    if (!enrollment || !name) {
+      pushLog('Enrollment and Name are required')
+      return
+    }
+    await callApi('/api/take_img', { enrollment, name })
+  }
+
+  const handleTrain = async () => {
+    if (!confirm('Train recognizer with existing images?')) return
+    await callApi('/api/train')
+  }
+
+  const handleAuto = async () => {
+    if (!subject) { pushLog('Subject required') ; return }
+    const dur = Number(duration) || 0
+    await callApi('/api/automatic_att', { subject, duration: dur })
+  }
+
+  const handleFillManually = async () => {
+    await callApi('/api/fill_manually')
+  }
+
+  const clearLogs = () => setLogs([])
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6">
+      <div className="max-w-5xl mx-auto">
+        <header className="mb-6">
+          <h1 className="text-3xl font-bold mb-1">Face Attendance — Control Panel</h1>
+          <p className="text-sm text-gray-600">Simple frontend to trigger take images, train model and run automatic attendance.</p>
+        </header>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <section className="bg-white rounded-2xl p-5 shadow-sm">
+            <h2 className="text-xl font-semibold mb-3">Capture Images</h2>
+            <form onSubmit={handleTakeImg} className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Enrollment</label>
+                <input value={enrollment} onChange={(e)=>setEnrollment(e.target.value)} className="mt-1 block w-full border rounded p-2" placeholder="e.g. 2025CS001" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Name</label>
+                <input value={name} onChange={(e)=>setName(e.target.value)} className="mt-1 block w-full border rounded p-2" placeholder="Student name" />
+              </div>
+              <div className="flex gap-2">
+                <button type="submit" disabled={busy} className="px-4 py-2 rounded bg-indigo-600 text-white">Start Capture</button>
+                <button type="button" onClick={()=>{setEnrollment(''); setName('')}} className="px-4 py-2 rounded border">Reset</button>
+              </div>
+              <p className="text-xs text-gray-500">This will call backend endpoint <code>/api/take_img</code> which should start webcam capture on the server machine.</p>
+            </form>
+          </section>
+
+          <section className="bg-white rounded-2xl p-5 shadow-sm">
+            <h2 className="text-xl font-semibold mb-3">Train / Manual</h2>
+            <div className="space-y-3">
+              <button onClick={handleTrain} disabled={busy} className="w-full px-4 py-2 rounded bg-green-600 text-white">Train Model</button>
+              <button onClick={handleFillManually} disabled={busy} className="w-full px-4 py-2 rounded border">Open Manual Attendance</button>
+              <p className="text-xs text-gray-500">Train should call <code>/api/train</code>. "Open Manual Attendance" calls <code>/api/fill_manually</code> which can open the excel file on the server.</p>
+            </div>
+          </section>
+
+          <section className="bg-white rounded-2xl p-5 shadow-sm md:col-span-2">
+            <h2 className="text-xl font-semibold mb-3">Automatic Attendance</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+              <div>
+                <label className="block text-sm">Subject</label>
+                <input value={subject} onChange={(e)=>setSubject(e.target.value)} className="mt-1 block w-full border rounded p-2" />
+              </div>
+              <div>
+                <label className="block text-sm">Duration (sec)</label>
+                <input type="number" value={duration} onChange={(e)=>setDuration(e.target.value)} className="mt-1 block w-full border rounded p-2" />
+              </div>
+              <div>
+                <button onClick={handleAuto} disabled={busy} className="px-4 py-2 rounded bg-red-600 text-white">Start Automatic</button>
+              </div>
+            </div>
+            <p className="text-xs text-gray-500 mt-2">This calls <code>/api/automatic_att</code> and the backend should run the recognizer and save CSV attendance files.</p>
+          </section>
+
+          <section className="bg-white rounded-2xl p-5 shadow-sm md:col-span-2">
+            <div className="flex justify-between items-center mb-3">
+              <h2 className="text-lg font-medium">Logs</h2>
+              <div className="flex gap-2">
+                <button onClick={clearLogs} className="px-3 py-1 rounded border">Clear</button>
+              </div>
+            </div>
+
+            <div className="h-56 overflow-auto bg-gray-900 text-green-200 p-3 rounded text-sm font-mono">
+              {logs.length === 0 ? <div className="text-gray-400">No logs yet</div> : logs.map((l, i)=> (
+                <div key={i}>{l}</div>
+              ))}
+            </div>
+            {message && <div className="mt-3 p-2 bg-yellow-50 rounded text-sm">Last response: {message}</div>}
+          </section>
+        </div>
+
+        <footer className="mt-6 text-xs text-gray-500">
+          Notes: The webcam-based capture & model training expect the server to have access to a camera and OpenCV. If you're running the backend on a different machine, adapt endpoints so the capture runs on the machine with the camera.
+        </footer>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,21 @@
+{
+    "sqltools.connections": [
+        {
+            "mysqlOptions": {
+                "authProtocol": "default",
+                "enableSsl": "Disabled"
+            },
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 3306,
+            "driver": "MySQL",
+            "name": "StudentMonitoring",
+            "group": "127.0.0.1",
+            "database": "student_monitoring_db",
+            "username": "root",
+            "connectionTimeout": 30,
+            "password": "kaif123"
+        }
+    ]
+}
